@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(7000)
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+const check=async s=>assert.ok(await ev(s),s)
+const ticks=n=>ev('for(let i=0;i<'+n+';i++)tick(1/60)')
+const go=async k=>{
+ await ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;play();locate(0,288,302);bar();for(let i=0;i<2600&&!(duet?.age>=1&&officeCue===netDay());i++)tick(1/60)')
+ await check('inReach69()')
+ await wait(120)
+}
+const enter=async click=>{
+ if(click){
+  let [x,y]=await ev('[(duet.pair[0].x-cameraX+vw/2)*innerWidth/vw,(duet.pair[0].y-22-cameraY+vh/2)*innerHeight/vh]')
+  await page.touchscreen.tap(x,y)
+ }else await page.keyboard.press('e')
+ await page.waitForFunction(()=>duet?.part?.phase==="pick")
+ await check('dist(state,duet.mid)<28')
+}
+try{
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;opt.zoom=1.25;bar()')
+const at=async k=>ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;leisure().out=null;play();locate(0,288,302);bar()')
+const ready=async()=>page.waitForFunction(()=>document.querySelector('#exposure')?.innerText.includes('人入镜'),null,{timeout:15000})
+await page.setViewportSize({width:390,height:844})
+await ev('state.chapter=7;hist().pos=0;locate(9,294,231);rel(3).space=true;state.days.book.rain={value:"陪他走到车站"};play()')
+const devtools=await page.context().newCDPSession(page)
+async function finger(){
+ let b=await page.locator('#surface73').boundingBox()
+ for(let i=0;i<=9;i++)await devtools.send('Input.dispatchTouchEvent',{type:!i?'touchStart':i===9?'touchEnd':'touchMove',touchPoints:i===9?[]:[{x:b.x+b.width*(.16+i*.08),y:b.y+b.height*.5}]})
+}
+await ev('navigate(155)');await ticks(900);await finger()
+await check('morning73().cup')
+await tap('旧号码');await tap('Dario');await tap('发条消息');await ticks(400)
+await check('!morning73().mail[3].known&&layer.innerText.includes("哪次")')
+await ev('delete morning73().mail[3];oldFriends72().visits.push({j:3,cast:[3],turns:[{j:3,choice:"下回别绕远了"}]});inbox73(3)')
+await tap('发条消息');await ticks(400);await check('morning73().mail[3].known&&layer.innerText.includes("下回别绕远了")')
+await tap('回办公室');await ev('navigate(161)');await ticks(1200);await tap('带到窗边');await ticks(1500);await finger();await check('morning73().light')
+await tap('回办公室');await ev('navigate(160)');await ticks(1200);await finger();await check('morning73().bird')
+await tap('回办公室');await ev('navigate(158)');await ticks(1200);await tap('暂停回放');await ticks(1500);await check('!morning73().tape')
+await tap('继续回放');await ticks(1500);await check('morning73().tape')
+await tap('重新播放');await check('$("time73").textContent==="12:03:08"')
+assert.deepEqual(errors,[]);console.log("TOUCH + MEMORY PASS")
+}catch(e){console.log(errors,await ev('[mode,openPage,pageKey(),duet?.kind,duet?.part?.phase,layer.innerText.slice(-325)]'));await snap('err'+process.argv[2]);throw e}

@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click({timeout:5000})
+const check=async s=>assert.ok(await ev(s),s)
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;bar();window.atPage=k=>{let ch=days.findIndex(a=>a.some(d=>d[2]===k));state.chapter=ch;hist().pos=days[ch].findIndex(d=>d[2]===k);leisure().index=-1;play()}')
+try{
+for(let pick of [0,1]){
+ await ev('state.days.side={}')
+ for(let k of await ev('Object.keys(sideStories)')){
+  await ev('atPage("'+k+'");state.days.book[pageKey()]={note:"test"};historyGo()')
+  await page.getByRole('button',{name:/^✦ /}).first().click()
+  await check('openPage==="speech"')
+  if(!pick&&['route','party','seatmate','returnSam'].includes(k))await snap("night"+k)
+  await ev('for(let i=0;i<26&&mainAction;i++)mainAction()')
+  await page.locator('#answers button').nth(pick).click()
+  await ev('for(let i=0;i<26&&mainAction&&openPage==="speech";i++)mainAction()')
+  await check('subplot()[pageKey()].i==='+pick+'&&!sideNow()')
+ }
+ await check('netPosts().some(p=>p.id==="screw")&&netPosts().some(p=>p.id==="tea")');await check('longMemory("lastmeal").length>1&&longMemory("farewell").length>1&&longMemory("album").length>1')
+}
+await ev('atPage("fri");sendHeadline();mobile()');await tap('查看提到的动态 ↗')
+await page.fill('#tweetInput','那张截图没时间，先别转。');await tap('回复');await tap('回游戏')
+await ev('handleBrief(todayPage())');await check('layer.innerText.includes("先别转")&&pocketAnswer(4,"看到截图了吗").includes("回复")')
+await snap('nightFeed')
+await ev('play();save()');await page.reload();await tap('继续');await check('subplot().party.i===1&&netState().mine.length===1')
+assert.deepEqual(errors,[]);console.log('PASS 28 interlude branches, long memories, bulletin, private message and save')
+}catch(e){console.log(errors,await ev('[pageKey(),openPage,layer.innerText.slice(0,310)]'));await snap('sideFail');throw e}

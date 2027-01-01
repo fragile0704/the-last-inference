@@ -1,0 +1,54 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(7000)
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+const check=async s=>assert.ok(await ev(s),s)
+const ticks=n=>ev('for(let i=0;i<'+n+';i++)tick(1/60)')
+const go=async k=>{
+ await ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;play();locate(0,288,302);bar();for(let i=0;i<2600&&!(duet?.age>=1&&officeCue===netDay());i++)tick(1/60)')
+ await check('inReach69()')
+ await wait(120)
+}
+const enter=async click=>{
+ if(click){
+  let [x,y]=await ev('[(duet.pair[0].x-cameraX+vw/2)*innerWidth/vw,(duet.pair[0].y-22-cameraY+vh/2)*innerHeight/vh]')
+  await page.touchscreen.tap(x,y)
+ }else await page.keyboard.press('e')
+ await page.waitForFunction(()=>duet?.part?.phase==="pick")
+ await check('dist(state,duet.mid)<28')
+}
+try{
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;opt.zoom=1.25;bar()')
+const at=async k=>ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;leisure().out=null;play();locate(0,288,302);bar()')
+await at('party')
+const stats=await ev(`(async()=>{
+ let cv=document.createElement('canvas');cv.width=520;cv.height=340
+ let ctx=cv.getContext('2d'),data=ctx.createImageData(cv.width,cv.height),d=data.data
+ let total=0
+ for(let n=0;n<48;n++){
+  for(let i=0;i<d.length;i+=4){d[i]=Math.random()*256;d[i+1]=Math.random()*256;d[i+2]=Math.random()*256;d[i+3]=255}
+  ctx.putImageData(data,0,0)
+  let p=addSnap(cv,{kind:'place',place:'归档 '+n,people:n%2?[2]:[3],self:false})
+  if(!p)throw Error('failed at '+n)
+  total+=p[2].length
+  while(gallery71.pending.size)await new Promise(r=>setTimeout(r,8))
+ }
+ let last=hist().photos.at(-1);last[4].note='只写在背面，不告诉别人'
+ if(!save())throw Error('save failed')
+ return [total,localStorage.inference3auto.length,gallery71.images.size,last[2].slice(-50)]
+})()`)
+console.log(stats.slice(0,3));assert.ok(stats[0]>6000000&&stats[1]<500000&&stats[2]===48)
+await page.reload();await tap('继续')
+await check('hist().photos.length===48&&gallery71.images.size===48')
+assert.equal(await ev('hist().photos.at(-1)[2].slice(-50)'),stats[3])
+await ev('state.days.book.lastmeal={date:"2020 年末"};')
+await at('letter');await ticks(440)
+await check('!JSON.stringify(messagesFor(3)).includes("只写在背面")')
+await ev('show71(hist().photos.at(-1),3,play,true)');await tap('只发照片')
+await check('!JSON.stringify(messagesFor(3)).includes("只写在背面")')
+await ev('play();mobile("photos")')
+await page.selectOption('#who71','3')
+await tap('下页');await check('document.querySelectorAll(".strip71 img").length===12')
+await check('Array.from(document.querySelectorAll(".strip71 img")).every(im=>im.naturalWidth===520)')
+assert.deepEqual(errors,[]);console.log('PASS 48 distinct high entropy images, earliest byte suffix, private back and filter pages')
+}catch(e){console.log(errors,await ev('[mode,openPage,pageKey(),duet?.kind,duet?.part?.phase,layer.innerText.slice(-325)]'));await snap('err'+process.argv[2]);throw e}

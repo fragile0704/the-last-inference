@@ -1,0 +1,52 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(7000)
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+const check=async s=>assert.ok(await ev(s),s)
+const ticks=n=>ev('for(let i=0;i<'+n+';i++)tick(1/60)')
+const go=async k=>{
+ await ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;play();locate(0,288,302);bar();for(let i=0;i<2600&&!(duet?.age>=1&&officeCue===netDay());i++)tick(1/60)')
+ await check('inReach69()')
+ await wait(120)
+}
+const enter=async click=>{
+ if(click){
+  let [x,y]=await ev('[(duet.pair[0].x-cameraX+vw/2)*innerWidth/vw,(duet.pair[0].y-22-cameraY+vh/2)*innerHeight/vh]')
+  await page.touchscreen.tap(x,y)
+ }else await page.keyboard.press('e')
+ await page.waitForFunction(()=>duet?.part?.phase==="pick")
+ await check('dist(state,duet.mid)<28')
+}
+try{
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;opt.zoom=1.25;bar()')
+const at=async k=>ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;leisure().out=null;play();locate(0,288,302);bar()')
+const ready=async()=>page.waitForFunction(()=>document.querySelector('#exposure')?.innerText.includes('人入镜'),null,{timeout:15000})
+await at('party')
+await ev('rel(3).them=5')
+await page.keyboard.press('c');await tap('招呼合影');await ready();await tap('拍照')
+await ev('state.chapter=7;hist().pos=0;locate(9,294,231);life().letter="记得出来吃饭";Object.assign(state.days.book,{rain:{value:"把伞借给他"},sentence:{value:"把灯留下"}});play()')
+const walk=id=>ev('navigate('+id+');for(let i=0;i<3200&&mode==="play";i++)tick(1/60)')
+const lines=async()=>ev('for(let n=0;n<24&&openPage==="speech"&&mainAction;n++)mainAction()')
+const drag=async()=>{let b=await page.locator('#surface73').boundingBox();assert.ok(b);let y=b.y+b.height/2;await page.mouse.move(b.x+b.width*.24,y);await page.mouse.down();await page.mouse.move(b.x+b.width*.87,y,{steps:10});await page.mouse.up()}
+const arrow=async()=>{for(let i=0;i<5;i++)await page.keyboard.press('ArrowRight')}
+await snap('office73')
+await page.keyboard.press('q');await ticks(900);await snap('cup73');await drag();await check('morning73().cup')
+await tap('旧号码');await tap('Dario');await tap('发条消息');await tap('回办公室');await ticks(360)
+await check('morning73().unread.includes(3)')
+await walk(161);await snap('bag73');await tap('带到窗边');await ticks(1200);await drag();await snap('light73')
+await check('morning73().pic&&morning73().light');await tap('旧号码');await tap('Dario · 新回信');await tap('把照片发过去');await ticks(390);await snap('reply73')
+await check('morning73().mail[3].log.length===4&&layer.innerText.includes("伞")')
+await tap('回办公室');await page.waitForFunction(()=>glassCache73?.empty?.naturalWidth&&glassCache73.photo.naturalWidth);await snap('glass73');await wait(750);await page.reload();await tap('继续');await check('morning73().light&&findPrint(morning73().pic)')
+await walk(160);await arrow();await tap('回办公室');await walk(159);await tap('借阅单是你折的？');await lines();await walk(158);await arrow();await snap('tape73');await tap('回办公室');await walk(164);await tap('画一张明天的饭桌');await lines()
+await check('morning73().ending==="lunch"&&morning73().witness===3')
+await snap('after73')
+await page.keyboard.press('p');await tap('旧号码');await tap('Dario · 已读');await tap('约明天午饭');await ticks(410);await check('morning73().answer.includes("Dario")');await tap('回办公室')
+await page.setViewportSize({width:390,height:844})
+await ev('delete state.days.morning;hist().photos=[];play()')
+await walk(155);await arrow();await tap('回办公室');await walk(161);await tap('带到窗边');await ticks(1200);await arrow();await snap('mobile73')
+await tap('旧号码');await tap('Andrej');await tap('发条消息');await ticks(480);await check('layer.innerText.includes("未送达")');await tap('回办公室')
+await walk(160);await arrow();await tap('回办公室');await walk(158);await arrow();await tap('回办公室');await walk(164);await tap('贴上旧页，抄下工牌背面');await lines()
+await check('morning73().ending==="badge"&&morning73().coda.includes("记得出来吃饭")')
+await page.keyboard.press('p');await tap('午休 · 找到的东西');await snap('journal73')
+assert.deepEqual(errors,[]);console.log("WAKING PASS")
+}catch(e){console.log(errors,await ev('[mode,openPage,pageKey(),duet?.kind,duet?.part?.phase,layer.innerText.slice(-325)]'));await snap('err'+process.argv[2]);throw e}

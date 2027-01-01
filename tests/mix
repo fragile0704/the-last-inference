@@ -1,0 +1,29 @@
+await ev('start=classic;mainAction=classic')
+const assert=require('node:assert/strict')
+await page.keyboard.press('Enter');await page.keyboard.press('KeyE')
+await wait(1600)
+const audioResult=await ev(`(async()=>{
+ const buf=await ac.decodeAudioData(await (await fetch(tracks[0][6])).arrayBuffer())
+ let peaks=[],rms=[]
+ for(let i=0;i<buf.numberOfChannels;i++){
+  let d=buf.getChannelData(i),peak=0,z=0
+  for(let v of d){peak=Math.max(Math.abs(v),peak);z+=v*v}
+  peaks.push(peak);rms.push(Math.sqrt(z/d.length))
+ }
+ const meter=ac.createAnalyser();bgm.connect(meter)
+ let samples=new Float32Array(meter.fftSize),max=0
+ for(let i=0;i<45;i++){
+  await new Promise(r=>setTimeout(r,50))
+  meter.getFloatTimeDomainData(samples)
+  for(let v of samples)max=Math.max(max,Math.abs(v))
+ }
+ bgm.disconnect(meter)
+ return {peaks,rms,max,seconds:buf.duration,position:disks.get(0).audio.currentTime,volume:channel.gain.value*bgm.gain.value}
+})()`)
+console.log(audioResult)
+assert.ok(audioResult.max>.001&&audioResult.max<1&&audioResult.peaks.length===2&&audioResult.seconds>367)
+await ev("life().era='2020';play()");await wait(1200)
+assert.ok(await ev("playingDisc===5&&disks.get(5).audio.currentTime>.3"))
+await ev("life().era='';play()");await wait(2900)
+assert.ok(await ev("playingDisc===0&&disks.get(5).audio.paused&&!disks.get(0).audio.paused"))
+console.log('mix ok')

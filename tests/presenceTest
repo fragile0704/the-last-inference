@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict')
+const errors=[];page.on('pageerror',e=>errors.push(e.message))
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click({timeout:4500})
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;bar();leaveOffice(0,[0])')
+const lines=async()=>ev('for(let i=0;i<24&&openPage==="speech"&&mainAction;i++)mainAction()')
+try{
+ await page.waitForTimeout(250)
+ assert.ok(await ev('layer.querySelector(".outingCard").getBoundingClientRect().right<=innerWidth&&layer.querySelector(".outingCard").getBoundingClientRect().bottom<=innerHeight'))
+ await tap('去面包窗');await page.waitForFunction(()=>outsideView.s.doing?.rule);await page.keyboard.press('e')
+ await page.keyboard.down('d');await wait(1750);await page.keyboard.up('d')
+ await page.locator('#chance button').click({timeout:5000});await ev('layer.querySelector("button").click()');await lines()
+ assert.ok(await ev('leisure().notes.lastBeat'))
+ for(let j=0;j<8;j++){
+  await ev('leaveOffice(0,[0]);personalScene('+j+',walkAround)');await lines()
+  await ev('$("answers").querySelector("button").click()');await lines()
+  assert.ok(await ev('leisure().notes["personal"+'+j+']'))
+ }
+ await ev('play();window.keys62=[];for(let k of Object.keys(details62)){closeup(k,{},play);$("dial").value=84;$("dial").dispatchEvent(new Event("input"));mainAction();keys62.push(leisure().notes["detail-"+dayCode()+"-"+k].level);mainAction()}')
+ assert.ok(await ev('keys62.length===14&&keys62.every(x=>x===84)'))
+ let levels=await ev(`(async()=>{
+ play();let analyser=ac.createAnalyser();analyser.fftSize=1024;env.connect(analyser)
+ const sample=async()=>{let max=0,a=new Float32Array(1024);for(let i=0;i<55;i++){await new Promise(r=>setTimeout(r,12));analyser.getFloatTimeDomainData(a);for(let v of a)max=Math.max(max,Math.abs(v))}return max}
+ opt.mute=false;volume();await sample();foley("chord");foley("cup");let on=await sample()
+ opt.mute=true;volume();await sample();foley("cup");let off=await sample();env.disconnect(analyser);return [on,off]
+})()`)
+ console.log('env peak on/mute',levels)
+ assert.ok(levels[0]>0&&levels[0]<.35&&levels[1]<.001)
+ assert.deepEqual(errors,[]);console.log('PASS special conversations, chance event, 14 details, audio, UI')
+}catch(e){console.log(errors,await ev('[openPage,layer.innerText.slice(-300)]'));await snap('presenceError');throw e}
+

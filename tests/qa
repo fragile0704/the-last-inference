@@ -1,0 +1,41 @@
+await ev('start=classic;mainAction=classic')
+const assert=require('node:assert/strict')
+await page.keyboard.press('Enter');await page.keyboard.press('KeyE')
+console.log(await ev(`(()=>{
+ let bad=[],old={...state,version:3,chapter:6,seen:[17],favorite:17,room:9,x:295,y:1431}
+ write('manual',old);resume(read('manual'));if(state.chapter!==7||state.favorite!==17||!seen(17))bad.push('migration')
+ start();play()
+ for(let i=0;i<180;i++){
+ if(i===155||i===172||i===175){state.chapter=7;locate(9,294,231)}
+ if(i===165||i===173){state.chapter=0;locate(0,288,280)}
+ navigate(i);for(let n=0;n<3800&&mode==='play';n++)tick(1/60)
+ if(held?.i!==i)bad.push(i);play()
+ }
+ let total=countLogs()
+ for(let j=0;j<8;j++){
+ state.chapter=j===7?7:1
+ for(let k of subjects)chatInput(j,k)
+ if(rel(j).asked.length!==12)bad.push('chat'+j)
+ chatInput(j,'???');if(!rel(j).talk.at(-1)[1].includes('没听'))bad.push('fallback')
+ appointment(j,0);actions[0]();for(let h=0;h<7;h++)stepLife('test')
+ if(rel(j).miss!==1)bad.push('promise')
+ for(let i=0;i<3;i++){appointment(j,i);actions[0]();appointment(j,i);actions[(i+j)%2]();actions[0]()}
+ if(rel(j).kept.length!==3)bad.push('quest'+j)
+ }
+ save('manual');resume(read('manual'));return {bad,total,people:Object.values(life().folk).map(a=>[a.kept.length,a.miss,a.asked.length])}
+})()`))
+await page.setViewportSize({width:390,height:844})
+await ev('coffee()')
+for(let name of ['瓷杯','美式','开始制作'])await page.getByText(name,{exact:true}).tap()
+await wait(2050);assert.equal(await ev('life().bag.length'),1)
+await ev('gifts(7);actions[0]()');assert.equal(await ev('life().bag.length'),0)
+await ev('vending();actions[0]();water(155);actions[0]();actions[0]();actions[0]()')
+assert.ok(await ev('flag("green")'))
+await ev('talk(7)');await snap('mobile7')
+await page.locator('#lineForm input').fill('为什么');await page.keyboard.press('Enter')
+await ev('piano()');await page.locator('#keys button').first().tap();await page.keyboard.press('KeyD')
+assert.ok(await ev('$("beat").textContent.includes("D")'))
+await ev('piano(true)');await wait(940);await page.keyboard.press('KeyA');console.log('rhythm',await ev('life().best'))
+await ev('play();state.chapter=1;locate(1,285,186);life().era="2015";bar()')
+await snap('period')
+console.log('passed')

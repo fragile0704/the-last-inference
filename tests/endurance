@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict')
+await page.setViewportSize({width:1920,height:1080})
+await page.keyboard.press('Enter');await ev('play()')
+await wait(850)
+console.log(await ev(`[mode,playingDisc,disks.get(0).audio.currentTime,rooms.filter(r=>r.can).length,Array.from({length:22},(_,i)=>free(864,745+10*i))]`))
+await ev('locate(0,288,126);opt.run=false')
+await page.keyboard.down('ArrowUp')
+await wait(300)
+const result=await ev(`new Promise(resolve=>{
+ let costs=[],orig=draw;draw=(...args)=>{let a=performance.now();orig(...args);costs.push(performance.now()-a)};let slow=[],frames=[],changes=0,prior=state.room,still=0,y0
+ let count=0;function mark(now){
+  if(costs.length===count)return requestAnimationFrame(mark)
+  count=costs.length
+  if(state.room!==prior){prior=state.room;changes++}
+  if(y0===cameraY)still++
+  y0=cameraY
+  if(now-frames.at(-1)>20)slow.push([now-frames.at(-1),Math.round(state.y),state.room,t]);frames.push(now)
+  if(state.y<757){keys.ArrowUp=false;keys.ArrowDown=true;keys.ShiftLeft=true}
+  if(state.y>925){keys.ArrowDown=false;keys.ArrowUp=true;keys.ShiftLeft=false}
+  if(now-frames[0]<30000)return requestAnimationFrame(mark)
+  let gaps=frames.slice(1).map((v,i)=>v-frames[i]).sort((a,b)=>a-b)
+  draw=orig;costs.sort((a,b)=>a-b);resolve({drawMax:costs.at(-1),p99draw:costs[Math.floor(costs.length*.99)],slow,fps:gaps.length*1000/(now-frames[0]),p95:gaps[Math.floor(.95*gaps.length)],worst:gaps.at(-1),over20:gaps.filter(n=>n>20).length,changes,still,y:state.y,song:disks.get(0).audio.currentTime})
+ }
+ requestAnimationFrame(mark)
+})`)
+console.log(result);assert.ok(result.changes>=16&&result.fps>=57&&result.fps<=60.5)
+await ev('keys={}')
+await snap('motion')
+assert.ok(await ev('disks.get(0).audio.currentTime>5&&hero.hidden===false'))
+

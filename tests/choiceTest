@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+await page.getByRole('button',{name:'新游戏',exact:true}).click()
+await page.getByRole('button',{name:'确认姓名',exact:true}).click()
+await ev('play();state.flags.power=true;hist().pos=1;bar()')
+for(let [v,n,items] of [[3,2,['小书签','纸鹤','星星卡']],[1,0,['烤面包','番茄汤','咖喱饭']]]){
+ await ev('leaveOffice('+v+',[0]);window.s63=outsideView.s;Object.assign(s63.p,{x:corners['+v+']['+n+'][1],y:corners['+v+']['+n+'][2]+16})')
+ for(let j=0;j<3;j++){
+  await ev('s63.start('+n+')')
+  let b=await page.locator('#evening').boundingBox(),x=b.x+b.width*.48,y=b.y+b.height*.6
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+(j-1)*100,y-(j===1?110:0),{steps:5});await page.mouse.up()
+  assert.equal(await ev('s63.doing.item??s63.doing.food'),items[j])
+ }
+}
+assert.deepEqual(errors,[]);console.log('PASS 3 gifts + 3 dishes')

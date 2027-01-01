@@ -1,0 +1,65 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(7000)
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+const check=async s=>assert.ok(await ev(s),s)
+const ticks=n=>ev('for(let i=0;i<'+n+';i++)tick(1/60)')
+const go=async k=>{
+ await ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;play();locate(0,288,302);bar();for(let i=0;i<2600&&!(duet?.age>=1&&officeCue===netDay());i++)tick(1/60)')
+ await check('inReach69()')
+ await wait(120)
+}
+const enter=async click=>{
+ if(click){
+  let [x,y]=await ev('[(duet.pair[0].x-cameraX+vw/2)*innerWidth/vw,(duet.pair[0].y-22-cameraY+vh/2)*innerHeight/vh]')
+  await page.touchscreen.tap(x,y)
+ }else await page.keyboard.press('e')
+ await page.waitForFunction(()=>duet?.part?.phase==="pick")
+ await check('dist(state,duet.mid)<28')
+}
+try{
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;opt.zoom=1.25;bar()')
+const at=async k=>ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;leisure().out=null;play();locate(0,288,302);bar()')
+const ready=async()=>page.waitForFunction(()=>document.querySelector('#exposure')?.innerText.includes('人入镜'),null,{timeout:15000})
+const album=async()=>{await page.keyboard.press('p');await tap('相册')}
+const say=async()=>ev('for(let i=0;i<8&&mainAction&&openPage==="speech";i++)mainAction()')
+const filter=async()=>{await page.selectOption('#year71','2017');await page.selectOption('#who71','3')}
+const visit=async()=>{
+ await tap('拿去聊聊');await tap('去找 Dario')
+ await ev('for(let n=0;n<1500&&mode==="play";n++)tick(1/60)')
+ console.log(await ev('[openPage,mode,dist(obj(168),state),route.length]'))
+ await check('openPage==="speech"&&!!layer.querySelector(".held71")')
+ await say()
+}
+await at('party');await page.keyboard.press('c');await tap('Dario');await ready();await tap('拍照')
+await tap('在背面写几句');await page.fill('#note71','那天一起等车。<我们> & “雨停了”');await snap('note71');await tap('保存背面')
+await visit();await snap('talk71');await tap('念给你听');await say()
+await check('hist().photos[0][4].visits[0].shared.includes("等车")')
+await at('toast')
+await ev('for(let i=0;i<15;i++){let cv=document.createElement("canvas");cv.width=256;cv.height=144;let b=cv.getContext("2d");b.drawImage(rooms[0].can,i*8,50,256,144,0,0,256,144);if(!addSnap(cv,{kind:"place",place:"大厅",people:[]}))throw Error("save "+i)}')
+await page.waitForFunction(()=>gallery71.pending.size===0)
+await check('gallery71.images.size>=16&&save()&&save("manual")&&localStorage.inference3auto.includes("negative71:")')
+await page.reload();await tap('继续');await album()
+await check('hist().photos.length===16&&hist().photos.every(p=>p[2].startsWith("data:image/"))')
+await snap('grid71');await tap('下页');await tap('上页');await filter();await snap('album71')
+await check('layer.querySelectorAll(".strip71 button").length===1&&layer.querySelector(".print71 img").naturalWidth>0')
+await tap('翻看背面 ✎');await check('$("note71").value.includes("<我们>")');await tap('取消')
+await visit();await check('$("utter").innerText.includes("等车")');await snap('again71');await tap('留一份给你');await say()
+await check('hist().photos.at(-1)[4].visits.length===2&&hist().photos.at(-1)[4].visits[0].line!==hist().photos.at(-1)[4].visits[1].line')
+await ev('state.days.book.lastmeal={meal:true,date:"2020 年末"}')
+await at('letter');await ticks(355)
+await check('!present(3)&&roll69().letters.letter&&lounge().private[3]===1')
+await page.setViewportSize({width:390,height:844})
+await page.keyboard.press('p');await tap('联系人');await tap('Dario · 私人来信')
+await check('layer.innerText.includes("等车")&&lounge().private[3]===0')
+await page.fill('#lineForm input','还留着那张照片吗？');await page.keyboard.press('Enter');await snap('mail71')
+await tap('挑照片私发');await filter();await tap('给 Dario 看');await tap('只发照片')
+await check('messagesFor(3).at(-1)[0].includes("只发照片")')
+await at('album');await ev('state.days.book.farewell={date:"2024.05.14",detail:{letter:"明天见"}}');await ticks(360)
+await check('roll69().letters.afterIlya.line.includes("明天见")')
+await ev('let p=hist().photos.pop();roll69().kept[p[4].id]=p;save()')
+await page.reload();await tap('继续');await ticks(360)
+await check('hist().photos.length===16&&hist().photos.at(-1)[4].note.includes("等车")&&lounge().private[2]===1&&read("manual").history.photos.at(-1)[4].visits.length===1')
+await album();await filter();await snap('albumMobile71')
+assert.deepEqual(errors,[]);console.log('PASS 16 photos, IDB, manual/autosave, years, person, note, walk twice, time, private reply, two departures, old kept photos')
+}catch(e){console.log(errors,await ev('[mode,openPage,pageKey(),duet?.kind,duet?.part?.phase,layer.innerText.slice(-325)]'));await snap('err'+process.argv[2]);throw e}

@@ -1,0 +1,19 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;bar()')
+for(let i of [0,1]){
+ for(let [topic,text] of Object.entries({tired:'我有点想家',food:'晚上吃火锅？',photo:'相机坏了',tune:'Radiohead',tinkering:'代码报错',weather:'下雨了',other:'晚安',leak:'听说要裁员？'})){
+  await ev('play();timelineUI("write")')
+  await page.fill('#tweetInput',text);await page.locator('#tweetForm button').click()
+  assert.equal(await ev('for(let n=0;n<65;n++)deliverPulse(.4);offlinePost()?.topic'),topic)
+  assert.ok(await ev('netState().mine.at(-1).comments.length===3'))
+  await ev('postMeeting(offlinePost());for(let n=0;n<9&&mainAction;n++)mainAction()')
+  await page.locator('#answers button').nth(i).click()
+  await ev('for(let n=0;n<9&&mainAction&&openPage==="speech";n++)mainAction()')
+  assert.equal(await ev('pulseState().past.at(-1).i'),i)
+  await ev('if(openPage==="stroll")returnInside()')
+ }
+}
+assert.deepEqual(errors,[]);console.log('PASS 8 topics, 16 conversational outcomes')

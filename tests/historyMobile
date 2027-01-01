@@ -1,0 +1,66 @@
+await ev("start=()=>{beginHistory();state.name='玩家';save()};home()")
+const assert=require('node:assert/strict')
+const phone=process.argv[2]==='historyMobile'
+if(phone)await page.setViewportSize({width:390,height:844})
+const tag=phone?'p5':'d5'
+page.setDefaultTimeout(4500)
+const tap=async name=>{let b=page.getByRole('button',{name,exact:typeof name==='string'}).first();await b[phone?'tap':'click']()}
+const stateNow=()=>ev('[state.chapter,hist()?.pos,eventNow()[1],mode,openPage]')
+const lines=async()=>{
+ for(let i=0;i<16&&await ev('openPage==="speech"&&mainAction!=null');i++){
+ let b=page.locator('#answers button').first();await b[phone?'tap':'click']({force:true})
+ }
+}
+try{
+ await tap('新游戏');await lines()
+ for(let step=0;step<45;step++){
+  let [ch,pos,k,m]=await stateNow()
+  console.log(ch,pos,k,m)
+  if(ch===7)break
+  assert.equal(m,'play')
+  if(k==='empty'||k==='digest'){
+   await page.reload();await tap('继续');assert.equal((await stateNow())[2],k)
+  }
+  if(phone)await tap(/点击前往/);else await page.keyboard.press('q')
+  await ev('for(let n=0;n<3100&&mode==="play"&&route.length;n++)tick(1/60)')
+  assert.notEqual(await ev('mode'),'play',k+' route')
+  if(k==='meet'||k==='lab'||k==='plan'||k==='phone'&&pos===1)await snap(tag+k)
+  if(k==='boot'){await tap('接通总闸');await wait(810)}
+  else if(k==='plan'){await tap(/邮件/);await tap(/项目组/);await tap(/附件/);await snap(tag+'planPlot');await page.locator('#sliders input').first().press('End');await tap('保存结果')}
+  else if(['budget','lab','load'].includes(k)){
+    if(k!=='lab')await tap(/研究程序/)
+    if(k==='lab')await tap('更喜欢 B')
+    let cv=page.locator('#plot'),box=await cv.boundingBox()
+    let x=box.x+box.width*.78,y=box.y+box.height*.88
+    if(phone)await page.touchscreen.tap(x,y)
+    else{await page.mouse.move(box.x+66,y);await page.mouse.down();await page.mouse.move(x,y,{steps:5});await page.mouse.up()}
+    if(k==='budget')await page.locator('#sliders input').first().press('Home')
+    if(k==='load'){await page.locator('#sliders input').first().press('ArrowRight');await page.locator('#sliders input').last().press('End');await page.locator('#sliders input').last().press('ArrowLeft')}
+    await tap('保存结果')
+  }
+  else if(k==='archive'){await tap(/终端/);await tap('save')}
+  else if(k==='sources'){await tap(/文件夹/);await tap(/打开 离职/);await tap(/打开 融资/);await tap('离职后参与创办 Anthropic')}
+  else if(k==='feedback'){await tap(/聊天/);await tap('打开附件');await tap('转交评测组');await tap('打开附件');await tap('转交服务组')}
+  else if(k==='phone'){await tap(/附件/);if(pos===1)await snap(tag+'read');await tap('先保留原文')}
+  else if(k==='digest'){await tap(/文件夹/);await tap('合并五份记录与正式公告')}
+  else if(k==='keepsake'){await tap('轨迹比较');await tap('留下「明天见」')}
+  else if(k==='wake'){await tap('推开门');await page.waitForFunction(()=>mode==='panel'&&awake(),null,{timeout:14000});await tap('继续');break}
+  else{await lines();if(await ev('openPage==="speech"'))await page.locator('#answers button').first().click()}
+  assert.ok(await ev('hist().pos!=='+pos+'||state.chapter!=='+ch),k+' did not advance')
+  await tap('继续探索')
+ }
+ assert.equal(await ev('hist().calls.length'),5)
+ assert.equal(await ev('state.chapter'),7)
+ const go=async i=>ev('navigate('+i+');for(let n=0;n<3200&&mode==="play";n++)tick(1/60)')
+ await go(172);await snap(tag+'tibo')
+ await tap('讲梦');await tap('一张卡片');await tap('愿意分享');await tap('聊 Codex')
+ await page.fill('#lineForm input','为什么');await page.keyboard.press('Enter')
+ await tap('共同调试');await tap('<');await tap('运行测试');await tap('继续')
+ await tap('邀请午餐');await tap('靠窗坐');await tap('跳过');await tap('告辞')
+ assert.equal(await ev('eventNow()[1]'),'leave')
+ await go(179);await tap('下班 · 播放片尾');await wait(800);assert.equal(await ev('track'),4)
+ await ev('for(let i=0;i<7800;i++)tick(1/60)')
+ await tap('返回办公室');assert.equal(await ev('mode'),'play')
+ console.log('PASS',tag,await ev('hist().log.length'))
+}catch(err){console.log(await ev('[mode,openPage,layer.innerText.slice(-450),state.chapter,hist()?.pos]'));await snap(tag+'error');throw err}
+

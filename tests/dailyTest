@@ -1,0 +1,41 @@
+await ev("start=()=>{beginHistory();state.name='玩家';save()};home()")
+const assert=require('node:assert/strict')
+await page.context().setOffline(false)
+await page.goto('http://127.0.0.1:47821/')
+await page.getByRole('button',{name:'新游戏',exact:true}).click({timeout:6000})
+await ev('play();state.flags.power=true;hist().pos=1;bar();locate(1,290,188)')
+await page.waitForFunction(()=>dayData().chat.length&&hall.textContent.length,null,{timeout:20000})
+console.log('HTTP',await ev('[document.title,dayData().elapsed,dayData().chat.length,hall.textContent]'))
+await snap('autochat')
+assert.ok(await ev('dayData().chat.length>0'))
+let result=await ev(`(()=>{
+ const stats={miss:[]}
+ for(let ch of [0,2,7]){
+ state=fresh();state.chapter=ch;state.history={pos:ch===0?1:0,log:[],results:{},calls:[],photos:[],mail:{},answers:{},files:[],events:{},notes:[],inbox:[],apps:{},score:0}
+ state.flags.power=true;locate(ch===7?9:1,280,190);play()
+ for(let n=0;n<60*shiftSpan*6;n++){
+  tick(1/60)
+  for(let o of workers.filter(isWorking)){
+   let u=stats[o.i]??={travel:0,tasks:[],cross:[],bad:0}
+   if(n%(shiftSpan*60)===shiftSpan*60-6&&(o.walk||o.r!==obj(duty(o)[0]).r||dist(o,slotGoal(o))>52))stats.miss.push([ch,o.i,slotNow(),o.x,o.y,slotGoal(o)])
+   if(o.walk)u.travel++
+   if(!u.tasks.includes(o.activity))u.tasks.push(o.activity)
+   if(!u.cross.includes(o.r))u.cross.push(o.r)
+   if(!free(o.x,o.y)&&o.walk)u.bad++
+  }
+ }
+ stats['chat'+ch]=dayData().chat.length
+ stats['local'+ch]=dayData().chat.filter(c=>c.where!=='工作群').length
+ }
+ return stats
+})()`)
+console.log(result.miss,result.local0,result.local2,result.local7);assert.equal(result.miss.length,0);assert.ok(result.local0+result.local2>0&&result.local7>0)
+for(let i of [165,166,167,168,169,170,171,172,157,159,162]){
+ const u=result[i];assert.ok(u.travel&&u.tasks.includes('rest')&&u.tasks.some(a=>['type','write','read'].includes(a)),String(i));assert.equal(u.bad,0)
+}
+await ev('peopleHere()');await snap('team51')
+let t0=await ev('dayData().elapsed');await wait(350);assert.equal(t0,await ev('dayData().elapsed'))
+assert.ok(await ev('save();let checkData=JSON.stringify(dayData());resume(read("auto"));JSON.stringify(dayData())===checkData&&workers.filter(isWorking).every(o=>o.x===dayData().locations[o.i].x&&o.y===dayData().locations[o.i].y)'))
+await ev('play();save();navigate(172);for(let n=0;mode==="play"&&n<2400;n++)tick(1/60)')
+assert.equal(await ev('held?.i'),172)
+console.log('pass')

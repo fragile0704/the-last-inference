@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(6000)
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+const check=async s=>assert.ok(await ev(s),s)
+const post=(id,sel)=>page.locator('[data-post="'+id+'"] '+sel).first().click()
+try{
+await tap('新游戏');await tap('确认姓名');await ev('play();state.flags.power=true;hist().pos=1;bar()')
+await page.keyboard.press('p');await page.locator('.birdLink').click()
+await check('netPosts().every(x=>!x.date.includes("2023"))&&document.querySelector(".network.vintage")')
+await check('wire.every(x=>netRank(x[0])>=0)&&new Set(wire.map(x=>x[1])).size===wire.length')
+await snap('bird2015')
+await post("chair",".identity");await check('!!layer.querySelector(".profileSky")');await tap('首页')
+await post('chair','.reactions button:nth-child(2)');await post('chair','.reactions button:nth-child(3)')
+await check('netState().likes.chair&&netState().shares.chair')
+await post('chair','.tweetText');await page.fill('#tweetInput','螺丝在哪？');await tap('回复')
+await check('netState().mine[0].parent==="chair"&&messagesFor(1).at(-1)[1].includes("七颗")')
+await tap('发推');await page.fill('#tweetInput','a'.repeat(141));await check('document.querySelector("#tweetForm button").disabled')
+await page.fill('#tweetInput','今晚火星有汤吗？ <b>hello</b>');await page.locator('#tweetForm button').click()
+await check('layer.innerText.includes("<b>hello</b>")&&layer.innerText.includes("Elon Musk")')
+await tap('我');await check('layer.innerText.includes("火星")&&layer.innerText.includes("已转推")')
+await page.reload();await tap('继续');await page.keyboard.press('t')
+await check('netState().likes.chair&&netState().mine.length===2')
+await page.setViewportSize({width:390,height:844})
+for(let [c,i,id] of [[1,1,'camera'],[4,0,'chat'],[5,1,'board'],[5,4,'letter'],[6,2,'ssi']]){
+ await ev('state.chapter='+c+';hist().pos='+i+';timelineUI()')
+ await check('document.querySelector(".network").scrollWidth<=innerWidth+1')
+ if(c===5&&i===1)await check('!netPosts().some(p=>p.id==="terms")')
+ await snap('bird'+id);await post(id,'.showReplies');await check('!!$("tweetInput")')
+ await page.fill('#tweetInput','收到了');await tap('回复');await tap('新闻');await check('!!layer.querySelector(".press")')
+}
+await tap('回游戏');await check('mode==="play"')
+assert.deepEqual(errors,[]);console.log('PASS timeline dates, links, reactions, posts, comments, profile, mobile, save')
+}catch(e){console.log(errors,await ev('[openPage,layer.innerText.slice(0,340)]'));await snap('netError');throw e}

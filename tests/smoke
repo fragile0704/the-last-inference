@@ -1,0 +1,13 @@
+await ev('start=classic;mainAction=classic')
+await page.keyboard.press('Enter');await page.keyboard.press('KeyE')
+console.log(await ev('[mode,state.chapter,playingDisc,disks.get(0)?.audio.currentTime]'));await snap('new0')
+await ev('navigate(165);for(let n=0;n<2000&&mode==="play";n++)tick(1/60)');await snap('sam')
+console.log(await ev('[mode,held?.i,disks.get(0).audio.currentTime]'))
+await ev('play();locate(1,317,195);bar()');await snap('hall')
+await ev('piano()');await snap('piano')
+await ev('board(true)');await snap('board')
+await ev('state.chapter=7;locate(9,280,252);play()');await snap('today')
+await ev('talk(7)');await snap('tibo')
+for(let i=0;i<11;i++){
+ console.log(await ev(`(async()=>{disc(${i});let el=disks.get(${i}).audio;await new Promise(r=>setTimeout(r,640));return [${i},el.duration,el.currentTime,el.error?.message]})()`))
+}

@@ -1,0 +1,114 @@
+const assert=require('node:assert/strict'),alt=process.argv[2]==='emotionMobile',tag=alt?'em':'ed'
+if(alt)await page.setViewportSize({width:390,height:844})
+page.setDefaultTimeout(18000)
+let errors=[];page.on('pageerror',e=>errors.push(e.message))
+const tap=async name=>page.getByRole('button',{name,exact:true}).first()[alt?'tap':'click']()
+let name=alt?'June':'向晚'
+try{
+await tap('新游戏');await page.fill('#signName','  ');await tap('确认姓名');assert.ok(await ev('!!$("signName")'))
+await tap('返回');await tap('新游戏');await page.fill('#signName',name);await tap('确认姓名')
+const lines=async()=>ev('for(let n=0;n<24&&openPage==="speech"&&mainAction;n++)mainAction()')
+await lines()
+const go=async id=>ev('navigate('+id+');for(let i=0;i<3200&&mode==="play";i++)tick(1/60)')
+for(let step=0;step<44;step++){
+ let [ch,k,mode0]=await ev('[state.chapter,pageKey(),mode]')
+ if(ch===7)break
+ console.log(step,k)
+ assert.equal(mode0,'play')
+ if(['pack','farewell','badge'].includes(k)){
+  await page.reload();await tap('继续');assert.equal(await ev('playerName()'),name);assert.equal(await ev('pageKey()'),k)
+ }
+ if(k==='badge'){
+  assert.ok(await ev('!crew.some(x=>present(x.j))'))
+  if(!alt)assert.ok(await ev('played("gift").who===3&&played("lastmeal").meal&&played("pack").packed'))
+  for(let id of [28,70,37]){await go(id);await lines()}
+  assert.equal(await ev('state.days.recalled.length'),3)
+ }
+ if(alt)await page.locator('#goal').tap();else await page.keyboard.press('q');await ev('for(let n=0;mode==="play"&&n<3100;n++)tick(1/60)')
+ if(await ev('openPage==="brief"')){
+   if(['rain','fri'].includes(k))await snap(tag+'64'+k)
+   await page.locator('.papers button').nth(alt?1:0).click();await lines()
+   await page.locator('.dispatch .row button').nth(alt?1:0).click();await lines()
+   await page.locator('#answers button').first().click()
+   await ev('for(let n=0;mode==="play"&&n<3600;n++)tick(1/60)')
+   assert.ok(await ev('state.days.desk[pageKey()].i==='+Number(alt)))
+ }
+ if(await ev('openPage==="stroll"')){
+   assert.ok(await ev('leisure().story'))
+   if(alt)await page.getByRole('button',{name:/^继续 ·/}).first().tap()
+   else await page.keyboard.press('q')
+ }
+ if(k==='boot'){await tap('接通总闸');await wait(820)}
+ if(k==='wake'){await tap('推开门');await ev('for(let n=0;n<490;n++)tick(1/60)');await lines();break}
+ if(['seat','rain','party','lp','pack','supper','mon','badge'].includes(k))await snap(tag+k)
+ for(let n=0;n<30&&await ev('pageKey()')===k;n++){
+  await lines()
+  if(await ev('pageKey()')!==k)break
+  if(await ev('afterStory()')){
+    if(await ev('!!sideNow()')){
+     await page.getByRole('button',{name:/^去看看 ·/}).first().click()
+     await lines()
+     await page.locator('#answers button').nth(step%2).click()
+     await lines()
+     assert.ok(await ev('!!subplot()[pageKey()]'))
+     await ev('play()')
+    }else await ev('back()')
+    assert.equal(await ev('pageKey()'),k)
+    for(let counter=0;counter<8&&await ev('afterStory()');counter++){
+     await ev('play();historyGo()')
+     await page.getByRole('button',{name:/^结束今天 ·/}).first().click()
+     if(await ev('breakDay()!=null')){
+       assert.ok(await ev('leisure().post&&present(leisure().post.j)'))
+       await tap('晚点回复')
+     }
+    }
+    break
+  }
+  if(await ev('openPage==="closeup"')){
+    if(await page.locator('#selection button').count())await page.locator('#selection button').nth(alt?1:0).click()
+    else await page.locator('#dial').press(alt?'End':'Home')
+    if(k==='farewell')await page.fill('.draft','以后记得回信')
+    await page.locator('#doit button').first()[alt?'tap':'click']()
+    if(['preview','mon','farewell'].includes(k))await snap(tag+'62'+k)
+    await tap('继续')
+    continue
+  }
+  let buttons=await ev('[...layer.querySelectorAll("button:not(.later)")].map(b=>b.textContent.trim())')
+  if(buttons.includes('向前走 →')){
+   if(alt){for(let i=0;i<3;i++){let text=await ev('$("cue").textContent');await tap('向前走 →');await page.waitForFunction(x=>!document.getElementById('cue')||document.getElementById('cue').textContent!==x,text)}continue}
+   await page.keyboard.down('d');await page.waitForFunction(()=>!document.querySelector('#sceneButtons')?.innerText.includes('向前走'));await page.keyboard.up('d');continue
+  }
+  if(buttons.includes('倒计时拍照')&&!alt){let box=await page.locator('#evening').boundingBox(),x=box.x+box.width*.45,y=box.y+box.height*.5;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+box.width*.13,y,{steps:5});await page.mouse.up();await page.mouse.click(x,y);await wait(2450);await snap(tag+k+'photo');await tap('存入相册');continue}
+  assert.ok(buttons.length,k)
+  let idx=alt&&buttons.length>1&&!['album','badge'].includes(k)&&!buttons.includes('重新点')&&buttons[1]!=='返回'?1:0
+  if(alt&&k==='gift')idx=buttons.indexOf('这次不送')
+  if(idx<0)idx=0
+  if(alt)await page.locator('#layer button:not(.later)').nth(idx).tap();else await ev('layer.querySelectorAll("button:not(.later)")['+idx+'].click()')
+ }
+ assert.notEqual(await ev('pageKey()'),k)
+ await page.keyboard.press('Escape')
+}
+assert.ok(await ev('Object.keys(subplot()).length===Object.keys(sideStories).length'));assert.equal(await ev('state.chapter'),7);assert.ok(await ev('Object.keys(state.days.desk).length===Object.keys(briefs).length'))
+console.log(await ev('[played("lastmeal"),played("farewell"),hist().photos.length,playingDisc,hist().log.length,life().letter]'))
+assert.ok(await ev('hist().calls.length===5&&Object.keys(state.days.book).length===31'));assert.equal(await ev('hist().photos.length'),alt?0:2)
+assert.equal(await ev('!!played("lastmeal").meal'),!alt)
+assert.equal(await ev('playingDisc'),0)
+await go(172);await tap('邀请午餐');await tap('靠窗坐');await tap('番茄汤');await tap('一起吃');await lines();await tap('告辞')
+const pull=async()=>{for(let n=0;n<5;n++)await page.keyboard.press('ArrowRight')}
+await go(155);await pull();await tap('回办公室')
+await go(161);await tap('带到窗边');await ev('for(let n=0;n<2000&&mode==="play";n++)tick(1/60)');await pull()
+await tap('旧号码');await tap('Ilya');await tap('发条消息');await ev('for(let n=0;n<320;n++)tick(1/60)')
+await tap('问起访客证');await ev('for(let n=0;n<320;n++)tick(1/60)')
+assert.ok(await ev('morning73().mail[2].log.length===4'));await tap('回办公室')
+await go(162);await tap('能帮我看看这张访客证吗？');await lines()
+await go(160);await pull();await tap('回办公室');await go(158)
+await ev('for(let n=0;n<1300;n++)tick(1/60)');await tap('回办公室')
+await go(172);await tap('我睡着前在干什么？');await lines()
+await go(164);await tap(alt?'贴上旧页，抄下工牌背面':'画一张明天的饭桌');await lines()
+assert.ok(await ev('morning73().ending&&morning73().asked[162]&&morning73().asked[172]'))
+await go(179);await tap('下班 · 播放片尾');await wait(700)
+assert.equal(await ev('track'),4);assert.ok(await ev('paper.innerText.includes(playerName())&&paper.innerText.includes("第九页")'))
+await ev('for(let i=0;i<8500;i++)tick(1/60)');await tap('返回办公室');assert.equal(await ev('mode'),'play')
+assert.deepEqual(errors,[]);console.log('PASS',tag)
+}catch(e){console.log(await ev('[mode,openPage,pageKey(),layer.innerText.slice(-350)]'));await snap(tag+'error');throw e}
+

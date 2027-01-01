@@ -1,0 +1,6 @@
+await page.keyboard.press('Enter')
+for(let i=0;i<11;i++){
+ console.log(await ev(`(async()=>{let file=tracks[${i}][6],raw=await fetch(file).then(r=>r.arrayBuffer()),audio=await ac.decodeAudioData(raw),data=audio.getChannelData(0),peak=0,rms=0,diff=0
+ for(let k=1;k<data.length;k++){let a=data[k];peak=Math.max(peak,Math.abs(a));rms+=a*a;diff+=Math.abs(a-data[k-1])}
+ return [${i},audio.duration,audio.numberOfChannels,20*Math.log10(peak),10*Math.log10(rms/data.length),diff/data.length]})()`))
+}

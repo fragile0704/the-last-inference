@@ -1,0 +1,78 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(7000)
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+const check=async s=>assert.ok(await ev(s),s)
+const ticks=n=>ev('for(let i=0;i<'+n+';i++)tick(1/60)')
+const go=async k=>{
+ await ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;play();locate(0,288,302);bar();for(let i=0;i<2600&&!(duet?.age>=1&&officeCue===netDay());i++)tick(1/60)')
+ await check('inReach69()')
+ await wait(120)
+}
+const enter=async click=>{
+ if(click){
+  let [x,y]=await ev('[(duet.pair[0].x-cameraX+vw/2)*innerWidth/vw,(duet.pair[0].y-22-cameraY+vh/2)*innerHeight/vh]')
+  await page.touchscreen.tap(x,y)
+ }else await page.keyboard.press('e')
+ await page.waitForFunction(()=>duet?.part?.phase==="pick")
+ await check('dist(state,duet.mid)<28')
+}
+try{
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;opt.zoom=1.25;bar()')
+const at=async k=>ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;leisure().out=null;play();locate(0,288,302);bar()')
+const ready=async()=>page.waitForFunction(()=>document.querySelector('#exposure')?.innerText.includes('人入镜'),null,{timeout:15000})
+await at('party')
+await ev('rel(3).them=5;threadBook().pairs[pairOf(2,5)]=-1')
+await page.keyboard.press('c');await tap('招呼合影');await ready();await snap('friends70')
+console.log(await ev('layer.innerText'))
+await tap('拍照')
+await check('hist().photos[0][4].blank.startsWith("data:image/")')
+await check('hist().photos[0][4].poses[3]==="lean"&&hist().photos[0][4].poses[2]==="avoid"&&hist().photos[0][4].self')
+await ev('play()');await page.keyboard.press('p');await tap('相机')
+let b=await page.locator('#lens').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.5
+let hash=()=>ev('document.querySelector("#lens").toDataURL().length')
+let start=await hash()
+await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+100,y+90,{steps:4});await page.mouse.up()
+await page.mouse.wheel(0,-350);await wait(230);assert.notEqual(start,await hash())
+await check('!$("exposure").innerText.startsWith("1.0")')
+await tap('回中');await tap('Dario');await tap('我也入镜');await ready();await tap('拍照')
+await check('hist().photos[0][4].self===false&&hist().photos[0][4].people.includes(3)')
+await page.setViewportSize({width:390,height:844})
+for(let v of [0,1,2,3]){
+ await ev('play();leaveOffice('+v+',[2,3])')
+ await wait(240);await tap('相机')
+ if(!v){
+  let client=await page.context().newCDPSession(page),r=await page.locator('#lens').boundingBox()
+  const touch=(type,d)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:d?[-1,1].map((n,id)=>({id,x:r.x+r.width/2+n*d,y:r.y+r.height/2})):[]})
+  await touch('touchStart',30);await touch('touchMove',58);await touch('touchEnd',0);await wait(200)
+  await check('parseFloat($("exposure").innerText)>1.5')
+ }
+ await tap('招呼合影');await ready()
+ await snap('venue70'+v)
+ await tap('拍照');await check('hist().photos[0][4].people.length>=2')
+ await tap('返回');await check('openPage==="stroll"')
+}
+await at('toast');await ticks(670);await check('lounge().log.some(x=>x.old70==="toast"&&findPrint(x.frame))')
+await ev('state.days.book.rain={date:"2017.06",value:"把伞借给他",note:"我把伞留给了 Dario。"};state.days.book.sentence={date:"2018.06",value:"把灯留下"}')
+await at('lastmeal')
+await ev('reel70("lastmeal",play)');await wait(800);await snap('dario70')
+await check('openPage==="reel"&&layer.querySelector("img").naturalWidth>0')
+await tap('下一张');await check('layer.innerText.includes("玻璃")')
+await tap('略过回忆');await check('!reel70("lastmeal",play)')
+await page.setViewportSize({width:1280,height:720})
+await at('farewell');await ev('reel70("farewell",play)');await wait(1000);await snap('ilya70')
+await check('lounge().log.filter(x=>x.old70==="farewell").length===1')
+await tap('下一张');await tap('下一张');await check('layer.innerText.includes("把灯留下")')
+await tap('略过回忆');await page.keyboard.press('h');await snap('found70')
+await at('album')
+await ev('state.days.book.farewell={date:"2024.05.14",value:"街角",detail:{letter:"给我留一盏灯"}};reel70("album",play)')
+await check('openPage==="reel"')
+await wait(1300);await snap('album70')
+let text='',emptySeen=false
+for(let i=0;i<14&&await ev('openPage==="reel"');i++){text+=await ev('layer.innerText');if(await ev('!!layer.querySelector(".dissolve70")')){emptySeen=true;await wait(4550);await check('layer.querySelector(".dissolve70 img:last-child").naturalWidth>0');await snap("empty70")}await page.keyboard.press('Space')}
+assert.ok(emptySeen&&text.includes('给我留一盏灯')&&text.includes('明早还会见'))
+await ev('loadCredits70();save()');await wait(550);await check('contact70[0].img.naturalWidth>0')
+await page.reload();await tap('继续')
+await check('roll69().played.album&&lounge().log.filter(x=>x.old70==="farewell").length===1')
+assert.deepEqual(errors,[]);console.log('PASS finder, ties, four venues, old group, Dario, Ilya, album, credits, reload')
+}catch(e){console.log(errors,await ev('[mode,openPage,pageKey(),duet?.kind,duet?.part?.phase,layer.innerText.slice(-325)]'));await snap('err'+process.argv[2]);throw e}

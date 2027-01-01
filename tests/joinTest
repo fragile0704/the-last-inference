@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(7000)
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+const check=async s=>assert.ok(await ev(s),s)
+const ticks=n=>ev('for(let i=0;i<'+n+';i++)tick(1/60)')
+const go=async k=>{
+ await ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;play();locate(0,288,302);bar();for(let i=0;i<2600&&!(duet?.age>=1&&officeCue===netDay());i++)tick(1/60)')
+ await check('inReach69()')
+ await wait(120)
+}
+const enter=async click=>{
+ if(click){
+  let [x,y]=await ev('[(duet.pair[0].x-cameraX+vw/2)*innerWidth/vw,(duet.pair[0].y-22-cameraY+vh/2)*innerHeight/vh]')
+  console.log('tap',x,y,await page.evaluate(([x,y])=>[document.elementFromPoint(x,y)?.outerHTML.slice(0,150),cameraX,cameraY,vw,vh,inReach69(),path(duet.mid.x,duet.mid.y+16).length],[x,y]));await page.touchscreen.tap(x,y);console.log(await ev('[openPage,duet?.part?.phase,route.length]'))
+ }else await page.keyboard.press('e')
+ await page.waitForFunction(()=>duet?.part?.phase==="pick")
+ await check('dist(state,duet.mid)<28')
+}
+try{
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;opt.zoom=1.25;bar()')
+for(let [k,label,a] of [['pack','托住箱底，一起搬','carry'],['mon','站到中间，请两人轮流说','peace'],['fri','让她先喘口气','care'],['empty','轻轻走开','pass']]){
+ await go(k);await enter(k==='pack')
+ if(k==='mon')await snap('choices69')
+ await tap(label);if(k==='pack'){await page.keyboard.press('ArrowLeft');await check('duet.part.moved')};await wait(540);await snap(k+'69')
+ await ticks(235);await tap('回到办公室');await ticks(620)
+ await check('encountersLog()[netDay()].act==="'+a+'"&&lounge().log.some(x=>x.event===netDay())&&messagesFor(encountersLog()[netDay()].j).some(x=>x[1]===encountersLog()[netDay()].dm)')
+}
+await go('sat');await ticks(670);await check('encountersLog().sat.walked')
+await ev('save()');await page.reload();await tap('继续');await check('encountersLog().pack.act==="carry"&&pocketAnswer(3,"还记得箱子吗").includes("抖")')
+assert.deepEqual(errors,[]);console.log('PASS walk-in, tap, carrying, mediation, comfort, step aside, passive witness, group, DM, recall and reload')
+}catch(e){console.log(errors,await ev('[mode,openPage,pageKey(),duet?.kind,duet?.part?.phase,layer.innerText.slice(-325)]'));await snap('err'+process.argv[2]);throw e}

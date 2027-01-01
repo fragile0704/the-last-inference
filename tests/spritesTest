@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict')
+const sheet=await ev(`(()=>{
+ let old=g,cv=document.createElement('canvas')
+ cv.width=960;cv.height=720;g=cv.getContext('2d');g.scale(3,3)
+ R(0,0,320,240,'#233640')
+ let images=[]
+ for(let [r,id] of [5,8,9,10].entries()){
+  for(let [c,activity] of ['walk','write','type','rest','meet'].entries()){
+   let x=32+c*64,y=53+r*60
+   R(x-31,y-52,62,57,(r+c)%2?'#416065':'#345259')
+   let drawAt=(time)=>{
+    t=time
+    R(x-31,y-52,62,57,(r+c)%2?'#416065':'#345259')
+    colleagueSprite({x,y,dir:c===4?0:2,walk:+!c,stride:time*8,activity},id)
+    return g.getImageData((x-25)*3,(y-49)*3,150,156).data
+   }
+   let a=drawAt(2.5),b=drawAt(3.34),d=drawAt(3.75)
+   images.push([id,activity,a.some((v,i)=>v!==b[i]||v!==d[i])])
+  }
+ }
+ g=old
+ return [images,cv.toDataURL()]
+})()`)
+require('fs').writeFileSync('sprites51.png',Buffer.from(sheet[1].split(',')[1],'base64'))
+console.log(sheet[0].filter(i=>!i[2]))
+assert.ok(sheet[0].filter(i=>i[1]!=='meet').every(i=>i[2]))

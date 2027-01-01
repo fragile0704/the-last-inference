@@ -1,0 +1,38 @@
+await ev('start=classic;mainAction=classic')
+const assert=require('node:assert/strict')
+page.setDefaultTimeout(5000)
+const tap=async name=>{let b=page.getByRole('button',{name,exact:typeof name==='string'});await b.first().click()}
+const key=k=>page.keyboard.press(k)
+const go=async i=>{let z=await ev(`(()=>{navigate(${i});for(let n=0;n<3400&&mode==='play';n++)tick(1/60);return [held?.i,mode]})()`);assert.equal(z[0],i,'go '+i+':'+z)}
+const click=async n=>ev('actions['+n+']()')
+const stage=async i=>{console.log('chapter',await ev('[state.chapter,mode,targets()]'));assert.equal(await ev('state.chapter'),i)}
+const end=async()=>ev('if(mode==="panel")back();else if(mode==="echo"||mode==="demo")mainAction()')
+const writeText=async s=>{await page.locator('#lineForm input').fill(s);await key('Enter')}
+await key('Enter');await key('KeyE')
+await stage(0);await go(153);await click(0);await click(2);await click(3);await end();await stage(1)
+await go(17);await tap(/生日聚会/);for(let i=0;i<4;i++)await click(i);await end()
+for(let i of [69,73]){await go(i);await end()}
+await go(153);await click(0);await stage(2)
+await go(37);await tap(/使用白板/);let board=page.locator('#board')
+async function drag(x,y,u,v){let a=await board.boundingBox();await page.mouse.move(a.x+a.width*x,a.y+y*a.height);await page.mouse.down();await page.mouse.move(a.x+a.width*u,a.y+a.height*v,{steps:10});await page.mouse.up();await wait(100)}
+await drag(.1,.2,.81,.74);assert.ok(await ev('life().sketch[0].length>2'))
+await tap('连线题');await drag(.76,.25,.13,.71);await drag(.76,.25,.43,.72);await snap('boardSolved');await tap('验证')
+assert.ok(await ev('flag("board")'));await end()
+for(let i of [34,35,36]){await go(i);await end()}
+await go(41);await click(1);await click(1);await click(0);await end();await stage(3)
+await go(70);await tap(/摆午餐桌/);for(let i of [3,1,1,0])await click(i);await end()
+for(let i of [51,52,87]){await go(i);await end()}
+await end();await stage(4)
+await go(87);await tap(/留下告别信/);await writeText('明天也一起吃饭。');await end()
+await go(125);for(let i of [0,1,1,2])await click(i)
+await tap('恢复档案');await end();await stage(5)
+await tap('档案伙伴');await writeText('谁留下的？');await writeText('为什么');assert.ok(await ev('life().assistant.at(-1).includes("工牌")'));await end()
+await go(125);await tap('最后一次推理');await click(0);await click(0);await click(0);await end();await stage(6)
+await go(1);await tap(/校准时钟/);await click(1);await click(1);await click(2);await end()
+await go(154);await click(0);await page.waitForFunction(()=>mode==='panel'&&awake(),null,{timeout:15000});await end();await stage(7)
+await go(172);await tap('讲梦');await click(0);await tap('聊编程工具');await tap('共同调试');await click(0);await tap('运行测试');await end();await tap('邀请午餐');await click(0);await end();await end()
+console.log('today',await ev('life().done'));assert.equal(await ev('targets()[0]'),179)
+await go(179);await click(0);await wait(1000);assert.equal(await ev('track'),4);await snap('roll2');await key('Space');assert.ok(await ev('paused'));await key('Space')
+await ev('for(let i=0;i<7400;i++)tick(1/60)');assert.equal(await ev('mode'),'final')
+await tap('返回办公室');await stage(7);assert.equal(await ev('mode'),'play')
+console.log('ending pass')

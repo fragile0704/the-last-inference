@@ -1,0 +1,65 @@
+await ev('start=classic;mainAction=classic')
+const assert=require('node:assert/strict')
+page.setDefaultTimeout(4200)
+const tap=name=>page.getByRole('button',{name:new RegExp('(?:^| )'+name+'$')}).first().click()
+const send=async s=>{await page.fill('#lineForm input',s);await page.keyboard.press('Enter')}
+const fit=async()=>assert.ok(await ev('!Array.from(document.querySelectorAll(".sheet,.chat,.thread,#goal,#hud,.row")).some(el=>el.scrollWidth>el.clientWidth+2)'))
+assert.equal(await ev('playerName()'),'玩家')
+await tap('设置')
+await page.fill('#playerName','沐雨')
+await tap('保存名字')
+await tap('大字')
+await snap('profile42')
+await page.reload();await ev('start=classic;mainAction=classic')
+await tap('新游戏')
+await snap('intro42')
+await tap('自己探索')
+await snap('hud42')
+assert.ok(await ev('obj(17).a[2].includes("沐雨")&&opt.font==="large"'))
+await tap('任务');await snap('guide42');await fit()
+await tap('前往 · 档案终端')
+await tap('修复电路')
+await ev('actions[2]();actions[3]();mainAction()')
+assert.equal(await ev('currentStep().id'),17)
+await ev('navigate(165);for(let n=0;n<2500&&mode==="play";n++)tick(1/60)')
+await snap('sam42')
+await send('为什么分这么多趟？')
+await send('后来呢')
+await snap('follow42')
+assert.ok(await ev('rel(0).talk.at(-1)[1].includes("夜班")'))
+await page.setViewportSize({width:390,height:844})
+await ev('play()');await snap('hand42');await fit()
+await tap('任务');await snap('mobileguide42');await fit()
+await ev('talk(0)');await snap('mobiletalk42');await fit()
+await send('下一步去哪？');assert.ok(await ev('rel(0).talk.at(-1)[1].includes("生日卡")'))
+await ev('play();state.chapter=7;locate(9,280,252);talk(7)');await snap('tibo42');await fit()
+await tap('讲梦');await ev('actions[0]()');await tap('愿意分享');await tap('聊编程工具')
+await snap('tools42');await fit()
+await ev('settings(menu)');await fit()
+await page.fill('#playerName','');await tap('保存名字')
+assert.ok(await ev('playerName()==="玩家"&&obj(17).a[2].includes("玩家")'))
+console.log('usability pass')
+
+const checks=await ev(`(()=>{
+ const fail=[]
+ for(let j=0;j<8;j++){
+  state=fresh();state.chapter=[1,0,1,4,3,2,2,7][j]
+  talk(j)
+  const p=storyThread(j)
+  chatInput(j,p[1]);if(rel(j).talk.at(-1)[1]!==p[2])fail.push(j+' prompt')
+  chatInput(j,'后来呢');if(rel(j).talk.at(-1)[1]!==p[4])fail.push(j+' follow')
+  for(let k of subjects){chatInput(j,k);chatInput(j,'为什么');if(/没听明白|undefined/.test(rel(j).talk.at(-1)[1]))fail.push(j+k)}
+ }
+ state.chapter=7;locate(9,288,250)
+ for(let i of [157,159,162]){play();interact(obj(i));actions[0]();actions[0]();if(!life().done['chat'+i])fail.push('office'+i)}
+ return fail
+})()`)
+console.log(checks);assert.deepEqual(checks,[])
+const memory=await ev(`(()=>{
+ state=fresh();state.chapter=1;locate(1,288,150);play();talk(0);storyReply(0,1)
+ play();interact(obj(17));birthday()
+ for(let i=0;i<4;i++)actions[i]()
+ let first=caption.innerText;mainAction();save('manual');resume(read('manual'));talk(0);chatInput(0,'还记得上次吗？')
+ return [first,rel(0).talk.at(-1)[1],rel(0).them]
+})()`)
+console.log(memory);assert.ok(memory[0].includes('Sam')&&memory[1].includes('夜班')&&memory[2]===1)

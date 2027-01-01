@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict')
+await ev('beginHistory("白露");play();state.flags.power=true')
+let results=await ev(`(()=>{
+ let result=[]
+ for(let [c,part] of days.entries())for(let [p,d] of part.entries()){
+  state.chapter=c;hist().pos=p
+  let l=leisure()
+  for(let [i,[date,j,v,text]] of (looseDays[d[2]]||[]).entries()){
+   l.index=i;markNewDay();sendOffer(j,v,text)
+   if(!l.post)throw Error(date+' missing')
+   acceptOffer()
+   if(!offeredMoment())throw Error(date+' moment')
+   meetHere()
+   mainAction()
+   let b=$('answers').querySelectorAll('button')
+   b[i%2].click()
+   if(!l.notes[dayCode()]||offeredMoment())throw Error(date+' duplicate')
+   result.push(date);returnInside()
+  }
+ }
+ return result
+})()`)
+console.log(results);assert.equal(results.length,32)

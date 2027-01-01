@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),errors=[]
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(7000)
+const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+try{
+await tap('新游戏');await tap('确认姓名')
+await ev('play();state.flags.power=true;hist().pos=1;opt.zoom=1.24;bar()')
+for(let [k,u] of Object.entries({seat:3,pack:4,empty:5,marchLight:3,fri:3,sat:5,mon:3,returnSam:4,farewell:4})){
+ let info=await ev('state.chapter=days.findIndex(a=>a.some(d=>d[2]==="'+k+'"));hist().pos=days[state.chapter].findIndex(d=>d[2]==="'+k+'");leisure().index=-1;play();locate(0,288,220);bar();for(let i=0;i<2500&&!(duet?.kind===beat68()&&duet?.age>='+u+');i++)tick(1/60);[pageKey(),beat68(),duet?.kind,duet?.age,duet?.pair.map(o=>[o.j,o.x,o.y,o.dir,free(o.x,o.y)]),state.room]')
+ console.log(k,JSON.stringify(info));assert.equal(info[1],info[2]);assert.ok(info[3]>=u&&info[4].every(o=>o[4]))
+ await snap('mood68'+k)
+ if(k==='mon'){
+  await ev('for(let i=0;i<236;i++)tick(1/60)')
+  assert.ok(await ev('duet.pair[0].dir<0&&duet.pair[1].dir>0'))
+  await snap('apart68')
+ }
+ if(k==='farewell'){await ev('for(let i=0;i<143;i++)tick(1/60)');await snap('replyWave68')}
+ await ev('for(let i=0;i<630;i++)tick(1/60)');assert.ok(await ev('!duet'))
+ if(k==='marchLight'){await ev('openRoom()');assert.ok(await ev('lounge().log.some(x=>x.pic==="friends")&&!!layer.querySelector("#roomScroll canvas")'));await snap('shared68');await tap('‹ 返回')}
+}
+assert.deepEqual(errors,[]);console.log('PASS 9 office phases, approach, gestures, turn away and resume schedule')
+}catch(e){console.log(errors,await ev('[mode,pageKey(),officeCue,dayData().elapsed,nextDuet,duet?.mid,visit66?.o?.i]'));await snap('weatherErr');throw e}
