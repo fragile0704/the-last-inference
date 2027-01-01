@@ -20,6 +20,7 @@ def html(inline):
   else:parts.append('tracks['+str(i)+'].push("audio/'+item[0]+'");\n')
  return ''.join(parts)+scripts+'\n</script>'
 (out/'The Last Inference.html').write_bytes(html(True).encode())
+(r.parent/'index.html').write_text(html(False).replace('].push("audio/', '].push("src/audio/'), encoding='utf-8')
 if (out/'录音来源.md').exists():
  with zipfile.ZipFile(out/'Source.zip','w',zipfile.ZIP_DEFLATED) as z:
   for f in ['shell','group.css','scores.json','records.json','release.py']+[k+'.js' for k in files]+[str(k.relative_to(r)) for k in (r/'audio').glob('*')]:z.write(r/f,'src/'+f.replace(chr(92),'/'))
